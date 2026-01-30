@@ -49,10 +49,10 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - localStorage persistence
 
 ### Testable Outcomes
-- [x] Can create a new bullet by pressing Enter
-- [x] Can delete a bullet with CMD + Backspace
-- [x] Can navigate up/down between bullets
-- [x] Data persists after page refresh
+- [ ] Can create a new bullet by pressing Enter
+- [ ] Can delete a bullet with CMD + Backspace
+- [ ] Can navigate up/down between bullets
+- [ ] Data persists after page refresh
 
 ---
 
@@ -71,11 +71,11 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - Collapse/expand toggle indicator
 
 ### Testable Outcomes
-- [x] Can indent a bullet under its previous sibling
-- [x] Can outdent a bullet to parent level
-- [x] Nested bullets display with proper indentation
-- [x] Can collapse/expand bullets with children
-- [x] Collapsed state persists after refresh
+- [ ] Can indent a bullet under its previous sibling
+- [ ] Can outdent a bullet to parent level
+- [ ] Nested bullets display with proper indentation
+- [ ] Can collapse/expand bullets with children
+- [ ] Collapsed state persists after refresh
 
 ---
 
@@ -92,12 +92,12 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - Click breadcrumb item to zoom to that level
 
 ### Testable Outcomes
-- [x] CMD + ] zooms into current bullet
-- [x] CMD + [ zooms out to parent level
-- [x] When zoomed, only focused bullet's tree is visible
-- [x] Breadcrumb shows correct path
-- [x] Clicking breadcrumb navigates to that level
-- [x] Zoom state persists after refresh
+- [ ] CMD + ] zooms into current bullet
+- [ ] CMD + [ zooms out to parent level
+- [ ] When zoomed, only focused bullet's tree is visible
+- [ ] Breadcrumb shows correct path
+- [ ] Clicking breadcrumb navigates to that level
+- [ ] Zoom state persists after refresh
 
 ---
 
@@ -116,13 +116,13 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - Redo (CMD + Shift + Z)
 
 ### Testable Outcomes
-- [x] Can bold selected text with CMD + B
-- [x] Can italicize selected text with CMD + I
-- [x] Can mark bullet as completed with CMD + Enter
-- [x] Completed bullets show strikethrough and dimmed style
-- [x] Can undo last action with CMD + Z
-- [x] Can redo with CMD + Shift + Z
-- [x] Formatting persists after refresh
+- [ ] Can bold selected text with CMD + B
+- [ ] Can italicize selected text with CMD + I
+- [ ] Can mark bullet as completed with CMD + Enter
+- [ ] Completed bullets show strikethrough and dimmed style
+- [ ] Can undo last action with CMD + Z
+- [ ] Can redo with CMD + Shift + Z
+- [ ] Formatting persists after refresh
 
 ---
 
