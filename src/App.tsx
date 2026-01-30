@@ -1,5 +1,6 @@
 import styles from "./App.module.css";
 import BulletList from "./components/BulletList";
+import Breadcrumb from "./components/Breadcrumb";
 import { useAppStore } from "./store/useAppStore";
 
 function App() {
@@ -21,9 +22,12 @@ function App() {
           <span className={styles.shortcut}>⌘ + Backspace</span>
           <span className={styles.shortcut}>↑ / ↓</span>
           <span className={styles.shortcut}>⌘ + ↑ / ⌘ + ↓</span>
+          <span className={styles.shortcut}>⌘ + ]</span>
+          <span className={styles.shortcut}>⌘ + [</span>
         </div>
       </header>
       <main className={styles.main}>
+        <Breadcrumb />
         <BulletList />
       </main>
       <footer className={styles.footer}>

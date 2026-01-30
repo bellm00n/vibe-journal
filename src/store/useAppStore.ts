@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Bullet, BulletId } from "../types";
+import { findBulletPath, getBulletAtPath } from "../utils/bulletTree";
 
 type SelectionDirection = "up" | "down";
 
@@ -13,7 +14,11 @@ type AppState = {
   appName: string;
   bullets: Bullet[];
   selectedId: BulletId | null;
+  zoomedId: BulletId | null;
   setSelectedId: (id: BulletId) => void;
+  zoomIn: (id: BulletId) => void;
+  zoomOut: () => void;
+  zoomTo: (id: BulletId | null) => void;
   updateBulletContent: (id: BulletId, content: string) => void;
   createBulletAfter: (id?: BulletId) => void;
   deleteBullet: (id: BulletId) => void;
@@ -45,24 +50,6 @@ const normalizeBullets = (bullets: Bullet[]): Bullet[] =>
     children: bullet.children ? normalizeBullets(bullet.children) : [],
     isCollapsed: bullet.isCollapsed ?? false,
   }));
-
-const findBulletPath = (
-  bullets: Bullet[],
-  id: BulletId,
-  path: number[] = []
-): number[] | null => {
-  for (let index = 0; index < bullets.length; index += 1) {
-    const bullet = bullets[index];
-    if (bullet.id === id) {
-      return [...path, index];
-    }
-    const childPath = findBulletPath(bullet.children, id, [...path, index]);
-    if (childPath) {
-      return childPath;
-    }
-  }
-  return null;
-};
 
 const updateBulletAtPath = (
   bullets: Bullet[],
@@ -185,16 +172,76 @@ const flattenVisibleBullets = (
   return acc;
 };
 
-const resolveSelection = (bullets: Bullet[], selectedId: BulletId | null) => {
+const resolveZoomedId = (bullets: Bullet[], zoomedId: BulletId | null) => {
+  if (!zoomedId) {
+    return null;
+  }
+  return findBulletPath(bullets, zoomedId) ? zoomedId : null;
+};
+
+const getZoomedRootBullets = (
+  bullets: Bullet[],
+  zoomedId: BulletId | null
+) => {
+  if (!zoomedId) {
+    return bullets;
+  }
+  const path = findBulletPath(bullets, zoomedId);
+  if (!path) {
+    return bullets;
+  }
+  const zoomedBullet = getBulletAtPath(bullets, path);
+  return zoomedBullet ? [zoomedBullet] : bullets;
+};
+
+const getVisibleFlattened = (
+  bullets: Bullet[],
+  zoomedId: BulletId | null
+) => flattenVisibleBullets(getZoomedRootBullets(bullets, zoomedId));
+
+const ensureSelectionVisible = (
+  bullets: Bullet[],
+  selectedId: BulletId | null,
+  zoomedId: BulletId | null
+) => {
+  const resolvedZoomedId = resolveZoomedId(bullets, zoomedId);
+  if (!selectedId) {
+    return resolvedZoomedId;
+  }
+  const visible = getVisibleFlattened(bullets, resolvedZoomedId);
+  if (visible.some((item) => item.id === selectedId)) {
+    return resolvedZoomedId;
+  }
+  const selectedPath = findBulletPath(bullets, selectedId);
+  if (!selectedPath) {
+    return resolvedZoomedId;
+  }
+  if (selectedPath.length === 1) {
+    return null;
+  }
+  const parent = getBulletAtPath(bullets, selectedPath.slice(0, -1));
+  return parent ? parent.id : null;
+};
+
+const resolveSelection = (
+  bullets: Bullet[],
+  selectedId: BulletId | null,
+  zoomedId: BulletId | null
+) => {
   if (bullets.length === 0) {
     const fallback = createBullet();
-    return { bullets: [fallback], selectedId: fallback.id };
+    return { bullets: [fallback], selectedId: fallback.id, zoomedId: null };
   }
-  if (!selectedId || !findBulletPath(bullets, selectedId)) {
-    const visible = flattenVisibleBullets(bullets);
-    return { bullets, selectedId: visible.length > 0 ? visible[0].id : bullets[0].id };
+  const resolvedZoomedId = resolveZoomedId(bullets, zoomedId);
+  const visible = getVisibleFlattened(bullets, resolvedZoomedId);
+  if (!selectedId || !visible.some((item) => item.id === selectedId)) {
+    return {
+      bullets,
+      selectedId: visible.length > 0 ? visible[0].id : bullets[0].id,
+      zoomedId: resolvedZoomedId,
+    };
   }
-  return { bullets, selectedId };
+  return { bullets, selectedId, zoomedId: resolvedZoomedId };
 };
 
 const initialBullet = createBullet();
@@ -205,7 +252,45 @@ export const useAppStore = create<AppState>()(
       appName: "Outliner",
       bullets: [initialBullet],
       selectedId: initialBullet.id,
+      zoomedId: null,
       setSelectedId: (selectedId) => set({ selectedId }),
+      zoomIn: (id) =>
+        set((state) => {
+          const path = findBulletPath(state.bullets, id);
+          if (!path) {
+            return state;
+          }
+          return { zoomedId: id, selectedId: id };
+        }),
+      zoomOut: () =>
+        set((state) => {
+          if (!state.zoomedId) {
+            return state;
+          }
+          const path = findBulletPath(state.bullets, state.zoomedId);
+          if (!path) {
+            return { zoomedId: null };
+          }
+          if (path.length === 1) {
+            return { zoomedId: null };
+          }
+          const parent = getBulletAtPath(state.bullets, path.slice(0, -1));
+          if (!parent) {
+            return { zoomedId: null };
+          }
+          return { zoomedId: parent.id, selectedId: parent.id };
+        }),
+      zoomTo: (id) =>
+        set((state) => {
+          if (!id) {
+            return { zoomedId: null };
+          }
+          const path = findBulletPath(state.bullets, id);
+          if (!path) {
+            return state;
+          }
+          return { zoomedId: id, selectedId: id };
+        }),
       updateBulletContent: (id, content) =>
         set((state) => {
           const path = findBulletPath(state.bullets, id);
@@ -223,24 +308,45 @@ export const useAppStore = create<AppState>()(
         set((state) => {
           const newBullet = createBullet();
           if (state.bullets.length === 0) {
-            return { bullets: [newBullet], selectedId: newBullet.id };
+            return { bullets: [newBullet], selectedId: newBullet.id, zoomedId: null };
           }
           if (!id) {
+            const nextBullets = [...state.bullets, newBullet];
+            const nextZoomedId = ensureSelectionVisible(
+              nextBullets,
+              newBullet.id,
+              state.zoomedId
+            );
             return {
-              bullets: [...state.bullets, newBullet],
+              bullets: nextBullets,
               selectedId: newBullet.id,
+              zoomedId: nextZoomedId,
             };
           }
           const path = findBulletPath(state.bullets, id);
           if (!path) {
+            const nextBullets = [...state.bullets, newBullet];
+            const nextZoomedId = ensureSelectionVisible(
+              nextBullets,
+              newBullet.id,
+              state.zoomedId
+            );
             return {
-              bullets: [...state.bullets, newBullet],
+              bullets: nextBullets,
               selectedId: newBullet.id,
+              zoomedId: nextZoomedId,
             };
           }
+          const nextBullets = insertAfterPath(state.bullets, path, newBullet);
+          const nextZoomedId = ensureSelectionVisible(
+            nextBullets,
+            newBullet.id,
+            state.zoomedId
+          );
           return {
-            bullets: insertAfterPath(state.bullets, path, newBullet),
+            bullets: nextBullets,
             selectedId: newBullet.id,
+            zoomedId: nextZoomedId,
           };
         }),
       deleteBullet: (id) =>
@@ -249,7 +355,7 @@ export const useAppStore = create<AppState>()(
           if (!path) {
             return state;
           }
-          const visible = flattenVisibleBullets(state.bullets);
+          const visible = getVisibleFlattened(state.bullets, state.zoomedId);
           const currentIndex = visible.findIndex((item) => item.id === id);
           const removal = removeBulletAtPath(state.bullets, path);
           if (!removal) {
@@ -257,12 +363,19 @@ export const useAppStore = create<AppState>()(
           }
           if (removal.nextBullets.length === 0) {
             const fallback = createBullet();
-            return { bullets: [fallback], selectedId: fallback.id };
+            return { bullets: [fallback], selectedId: fallback.id, zoomedId: null };
           }
-          const nextVisible = flattenVisibleBullets(removal.nextBullets);
+          const nextZoomedId = resolveZoomedId(
+            removal.nextBullets,
+            state.zoomedId
+          );
+          const nextVisible = getVisibleFlattened(
+            removal.nextBullets,
+            nextZoomedId
+          );
           if (nextVisible.length === 0) {
             const fallback = createBullet();
-            return { bullets: [fallback], selectedId: fallback.id };
+            return { bullets: [fallback], selectedId: fallback.id, zoomedId: null };
           }
           const nextIndex =
             currentIndex === -1
@@ -271,11 +384,12 @@ export const useAppStore = create<AppState>()(
           return {
             bullets: removal.nextBullets,
             selectedId: nextVisible[nextIndex].id,
+            zoomedId: nextZoomedId,
           };
         }),
       moveSelection: (direction) =>
         set((state) => {
-          const visible = flattenVisibleBullets(state.bullets);
+          const visible = getVisibleFlattened(state.bullets, state.zoomedId);
           if (visible.length === 0) {
             return state;
           }
@@ -332,12 +446,19 @@ export const useAppStore = create<AppState>()(
           if (!removal) {
             return state;
           }
+          const nextBullets = insertAfterPath(
+            removal.nextBullets,
+            parentPath,
+            removal.removedBullet
+          );
+          const nextZoomedId = ensureSelectionVisible(
+            nextBullets,
+            state.selectedId,
+            state.zoomedId
+          );
           return {
-            bullets: insertAfterPath(
-              removal.nextBullets,
-              parentPath,
-              removal.removedBullet
-            ),
+            bullets: nextBullets,
+            zoomedId: nextZoomedId,
           };
         }),
       collapseBullet: (id) =>
@@ -389,15 +510,21 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         bullets: state.bullets,
         selectedId: state.selectedId,
+        zoomedId: state.zoomedId,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) {
           return;
         }
         const normalizedBullets = normalizeBullets(state.bullets);
-        const resolved = resolveSelection(normalizedBullets, state.selectedId);
+        const resolved = resolveSelection(
+          normalizedBullets,
+          state.selectedId,
+          state.zoomedId
+        );
         state.bullets = resolved.bullets;
         state.selectedId = resolved.selectedId;
+        state.zoomedId = resolved.zoomedId;
       },
     }
   )

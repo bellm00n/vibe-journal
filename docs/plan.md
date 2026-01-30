@@ -92,12 +92,12 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - Click breadcrumb item to zoom to that level
 
 ### Testable Outcomes
-- [ ] CMD + ] zooms into current bullet
-- [ ] CMD + [ zooms out to parent level
-- [ ] When zoomed, only focused bullet's tree is visible
-- [ ] Breadcrumb shows correct path
-- [ ] Clicking breadcrumb navigates to that level
-- [ ] Zoom state persists after refresh
+- [x] CMD + ] zooms into current bullet
+- [x] CMD + [ zooms out to parent level
+- [x] When zoomed, only focused bullet's tree is visible
+- [x] Breadcrumb shows correct path
+- [x] Clicking breadcrumb navigates to that level
+- [x] Zoom state persists after refresh
 
 ---
 

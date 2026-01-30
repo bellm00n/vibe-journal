@@ -1,13 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import styles from "./BulletList.module.css";
 import { useAppStore } from "../store/useAppStore";
 import type { Bullet, BulletId } from "../types";
+import { findBulletById } from "../utils/bulletTree";
 
 const BulletList = () => {
   const bullets = useAppStore((state) => state.bullets);
   const selectedId = useAppStore((state) => state.selectedId);
+  const zoomedId = useAppStore((state) => state.zoomedId);
   const setSelectedId = useAppStore((state) => state.setSelectedId);
+  const zoomIn = useAppStore((state) => state.zoomIn);
+  const zoomOut = useAppStore((state) => state.zoomOut);
   const updateBulletContent = useAppStore((state) => state.updateBulletContent);
   const createBulletAfter = useAppStore((state) => state.createBulletAfter);
   const deleteBullet = useAppStore((state) => state.deleteBullet);
@@ -20,7 +24,16 @@ const BulletList = () => {
     (state) => state.toggleBulletCollapsed
   );
 
+  const visibleBullets = useMemo(() => {
+    if (!zoomedId) {
+      return bullets;
+    }
+    const zoomedBullet = findBulletById(bullets, zoomedId);
+    return zoomedBullet ? [zoomedBullet] : bullets;
+  }, [bullets, zoomedId]);
+
   const inputRefs = useRef(new Map<BulletId, HTMLInputElement | null>());
+  const showRootPlaceholder = !zoomedId;
 
   useEffect(() => {
     if (!selectedId) {
@@ -33,7 +46,7 @@ const BulletList = () => {
     input.focus();
     const end = input.value.length;
     input.setSelectionRange(end, end);
-  }, [bullets, selectedId]);
+  }, [visibleBullets, selectedId]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>, id: BulletId) => {
     if (event.key === "Enter") {
@@ -55,6 +68,18 @@ const BulletList = () => {
     if (event.metaKey && event.key === "Backspace") {
       event.preventDefault();
       deleteBullet(id);
+      return;
+    }
+
+    if (event.metaKey && event.key === "]") {
+      event.preventDefault();
+      zoomIn(id);
+      return;
+    }
+
+    if (event.metaKey && event.key === "[") {
+      event.preventDefault();
+      zoomOut();
       return;
     }
 
@@ -121,7 +146,9 @@ const BulletList = () => {
                 className={styles.input}
                 value={bullet.content}
                 placeholder={
-                  isRoot && index === 0 ? "Start typing your first bullet" : ""
+                  isRoot && index === 0 && showRootPlaceholder
+                    ? "Start typing your first bullet"
+                    : ""
                 }
                 onChange={(event) =>
                   updateBulletContent(bullet.id, event.target.value)
@@ -139,7 +166,7 @@ const BulletList = () => {
     </div>
   );
 
-  return renderBullets(bullets, 0, true);
+  return renderBullets(visibleBullets, 0, true);
 };
 
 export default BulletList;
