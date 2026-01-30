@@ -1,4 +1,5 @@
 import styles from "./App.module.css";
+import BulletList from "./components/BulletList";
 import { useAppStore } from "./store/useAppStore";
 
 function App() {
@@ -7,18 +8,24 @@ function App() {
   return (
     <div className={styles.app}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{appName}</h1>
-        <p className={styles.subtitle}>
-          Project setup is ready. Next up: core bullet interactions.
-        </p>
+        <div>
+          <h1 className={styles.title}>{appName}</h1>
+          <p className={styles.subtitle}>
+            Capture ideas fast with keyboard-first bullet navigation.
+          </p>
+        </div>
+        <div className={styles.shortcuts}>
+          <span className={styles.shortcut}>Enter</span>
+          <span className={styles.shortcut}>⌘ + Backspace</span>
+          <span className={styles.shortcut}>↑ / ↓</span>
+        </div>
       </header>
-      <section className={styles.card}>
-        <div className={styles.badge}>Zustand store connected</div>
-        <p>
-          CSS Modules are active, global styles loaded, and TypeScript is wired
-          for React.
-        </p>
-      </section>
+      <main className={styles.main}>
+        <BulletList />
+      </main>
+      <footer className={styles.footer}>
+        Changes are saved locally in your browser.
+      </footer>
     </div>
   );
 }

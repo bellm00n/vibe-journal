@@ -1,1 +1,6 @@
 export type BulletId = string;
+
+export type Bullet = {
+  id: BulletId;
+  content: string;
+};

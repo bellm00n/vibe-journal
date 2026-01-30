@@ -49,10 +49,10 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - localStorage persistence
 
 ### Testable Outcomes
-- [ ] Can create a new bullet by pressing Enter
-- [ ] Can delete a bullet with CMD + Backspace
-- [ ] Can navigate up/down between bullets
-- [ ] Data persists after page refresh
+- [x] Can create a new bullet by pressing Enter
+- [x] Can delete a bullet with CMD + Backspace
+- [x] Can navigate up/down between bullets
+- [x] Data persists after page refresh
 
 ---
 
