@@ -71,11 +71,11 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - Collapse/expand toggle indicator
 
 ### Testable Outcomes
-- [ ] Can indent a bullet under its previous sibling
-- [ ] Can outdent a bullet to parent level
-- [ ] Nested bullets display with proper indentation
-- [ ] Can collapse/expand bullets with children
-- [ ] Collapsed state persists after refresh
+- [x] Can indent a bullet under its previous sibling
+- [x] Can outdent a bullet to parent level
+- [x] Nested bullets display with proper indentation
+- [x] Can collapse/expand bullets with children
+- [x] Collapsed state persists after refresh
 
 ---
 

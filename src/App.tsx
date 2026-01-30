@@ -16,8 +16,11 @@ function App() {
         </div>
         <div className={styles.shortcuts}>
           <span className={styles.shortcut}>Enter</span>
+          <span className={styles.shortcut}>Tab</span>
+          <span className={styles.shortcut}>Shift + Tab</span>
           <span className={styles.shortcut}>⌘ + Backspace</span>
           <span className={styles.shortcut}>↑ / ↓</span>
+          <span className={styles.shortcut}>⌘ + ↑ / ⌘ + ↓</span>
         </div>
       </header>
       <main className={styles.main}>

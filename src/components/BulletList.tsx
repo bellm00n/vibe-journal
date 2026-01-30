@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import styles from "./BulletList.module.css";
 import { useAppStore } from "../store/useAppStore";
-import type { BulletId } from "../types";
+import type { Bullet, BulletId } from "../types";
 
 const BulletList = () => {
   const bullets = useAppStore((state) => state.bullets);
@@ -12,6 +12,13 @@ const BulletList = () => {
   const createBulletAfter = useAppStore((state) => state.createBulletAfter);
   const deleteBullet = useAppStore((state) => state.deleteBullet);
   const moveSelection = useAppStore((state) => state.moveSelection);
+  const indentBullet = useAppStore((state) => state.indentBullet);
+  const outdentBullet = useAppStore((state) => state.outdentBullet);
+  const collapseBullet = useAppStore((state) => state.collapseBullet);
+  const expandBullet = useAppStore((state) => state.expandBullet);
+  const toggleBulletCollapsed = useAppStore(
+    (state) => state.toggleBulletCollapsed
+  );
 
   const inputRefs = useRef(new Map<BulletId, HTMLInputElement | null>());
 
@@ -26,7 +33,7 @@ const BulletList = () => {
     input.focus();
     const end = input.value.length;
     input.setSelectionRange(end, end);
-  }, [bullets.length, selectedId]);
+  }, [bullets, selectedId]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>, id: BulletId) => {
     if (event.key === "Enter") {
@@ -35,9 +42,31 @@ const BulletList = () => {
       return;
     }
 
+    if (event.key === "Tab") {
+      event.preventDefault();
+      if (event.shiftKey) {
+        outdentBullet(id);
+      } else {
+        indentBullet(id);
+      }
+      return;
+    }
+
     if (event.metaKey && event.key === "Backspace") {
       event.preventDefault();
       deleteBullet(id);
+      return;
+    }
+
+    if (event.metaKey && event.key === "ArrowUp") {
+      event.preventDefault();
+      collapseBullet(id);
+      return;
+    }
+
+    if (event.metaKey && event.key === "ArrowDown") {
+      event.preventDefault();
+      expandBullet(id);
       return;
     }
 
@@ -53,36 +82,64 @@ const BulletList = () => {
     }
   };
 
-  return (
-    <div className={styles.list}>
-      {bullets.map((bullet, index) => (
-        <div
-          key={bullet.id}
-          className={styles.row}
-          data-active={bullet.id === selectedId}
-        >
-          <span className={styles.marker} />
-          <input
-            ref={(node) => {
-              if (node) {
-                inputRefs.current.set(bullet.id, node);
-              } else {
-                inputRefs.current.delete(bullet.id);
-              }
-            }}
-            className={styles.input}
-            value={bullet.content}
-            placeholder={index === 0 ? "Start typing your first bullet" : ""}
-            onChange={(event) =>
-              updateBulletContent(bullet.id, event.target.value)
-            }
-            onFocus={() => setSelectedId(bullet.id)}
-            onKeyDown={(event) => handleKeyDown(event, bullet.id)}
-          />
-        </div>
-      ))}
+  const renderBullets = (items: Bullet[], depth: number, isRoot = false) => (
+    <div className={isRoot ? styles.list : styles.children}>
+      {items.map((bullet, index) => {
+        const hasChildren = bullet.children.length > 0;
+        return (
+          <div key={bullet.id} className={styles.item}>
+            <div
+              className={styles.row}
+              data-active={bullet.id === selectedId}
+              style={{ marginLeft: depth * 10 }}
+            >
+              {hasChildren ? (
+                <button
+                  type="button"
+                  className={styles.toggle}
+                  data-collapsed={bullet.isCollapsed}
+                  aria-label={
+                    bullet.isCollapsed ? "Expand bullet" : "Collapse bullet"
+                  }
+                  onClick={() => {
+                    setSelectedId(bullet.id);
+                    toggleBulletCollapsed(bullet.id);
+                  }}
+                />
+              ) : (
+                <span className={styles.toggleSpacer} aria-hidden="true" />
+              )}
+              <span className={styles.marker} />
+              <input
+                ref={(node) => {
+                  if (node) {
+                    inputRefs.current.set(bullet.id, node);
+                  } else {
+                    inputRefs.current.delete(bullet.id);
+                  }
+                }}
+                className={styles.input}
+                value={bullet.content}
+                placeholder={
+                  isRoot && index === 0 ? "Start typing your first bullet" : ""
+                }
+                onChange={(event) =>
+                  updateBulletContent(bullet.id, event.target.value)
+                }
+                onFocus={() => setSelectedId(bullet.id)}
+                onKeyDown={(event) => handleKeyDown(event, bullet.id)}
+              />
+            </div>
+            {!bullet.isCollapsed && hasChildren
+              ? renderBullets(bullet.children, depth + 1)
+              : null}
+          </div>
+        );
+      })}
     </div>
   );
+
+  return renderBullets(bullets, 0, true);
 };
 
 export default BulletList;
