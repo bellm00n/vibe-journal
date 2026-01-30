@@ -3,6 +3,8 @@ import styles from "./Breadcrumb.module.css";
 import { useAppStore } from "../store/useAppStore";
 import { buildBulletTrail } from "../utils/bulletTree";
 
+const stripHtml = (value: string) => value.replace(/<[^>]*>/g, "").trim();
+
 const Breadcrumb = () => {
   const bullets = useAppStore((state) => state.bullets);
   const zoomedId = useAppStore((state) => state.zoomedId);
@@ -35,9 +37,9 @@ const Breadcrumb = () => {
             className={styles.crumb}
             data-active={bullet.id === zoomedId}
             onClick={() => zoomTo(bullet.id)}
-            title={bullet.content || "Untitled"}
+            title={stripHtml(bullet.content) || "Untitled"}
           >
-            {bullet.content || "Untitled"}
+            {stripHtml(bullet.content) || "Untitled"}
           </button>
         </span>
       ))}

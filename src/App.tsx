@@ -20,6 +20,11 @@ function App() {
           <span className={styles.shortcut}>Tab</span>
           <span className={styles.shortcut}>Shift + Tab</span>
           <span className={styles.shortcut}>⌘ + Backspace</span>
+          <span className={styles.shortcut}>⌘ + Enter</span>
+          <span className={styles.shortcut}>⌘ + B</span>
+          <span className={styles.shortcut}>⌘ + I</span>
+          <span className={styles.shortcut}>⌘ + Z</span>
+          <span className={styles.shortcut}>⌘ + Shift + Z</span>
           <span className={styles.shortcut}>↑ / ↓</span>
           <span className={styles.shortcut}>⌘ + ↑ / ⌘ + ↓</span>
           <span className={styles.shortcut}>⌘ + ]</span>

@@ -5,4 +5,5 @@ export type Bullet = {
   content: string;
   children: Bullet[];
   isCollapsed: boolean;
+  isCompleted: boolean;
 };

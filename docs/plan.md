@@ -116,13 +116,13 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 - Redo (CMD + Shift + Z)
 
 ### Testable Outcomes
-- [ ] Can bold selected text with CMD + B
-- [ ] Can italicize selected text with CMD + I
-- [ ] Can mark bullet as completed with CMD + Enter
-- [ ] Completed bullets show strikethrough and dimmed style
-- [ ] Can undo last action with CMD + Z
-- [ ] Can redo with CMD + Shift + Z
-- [ ] Formatting persists after refresh
+- [x] Can bold selected text with CMD + B
+- [x] Can italicize selected text with CMD + I
+- [x] Can mark bullet as completed with CMD + Enter
+- [x] Completed bullets show strikethrough and dimmed style
+- [x] Can undo last action with CMD + Z
+- [x] Can redo with CMD + Shift + Z
+- [x] Formatting persists after refresh
 
 ---
 
