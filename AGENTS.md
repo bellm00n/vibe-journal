@@ -1,0 +1,3 @@
+- The implementation plan is located in ./docs/plan. Use it when use asked to implement a feature 
+- Don't run dev server, use `npm run build` instead
+- After feature implementation update the checkboxes in the plan
