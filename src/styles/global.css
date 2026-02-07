@@ -1,10 +1,20 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #0f172a;
-  background-color: #f8fafc;
+  --color-bg: #282a36;
+  --color-surface: #44475a;
+  --color-text: #f8f8f2;
+  --color-text-muted: #6272a4;
+  --color-accent: #bd93f9;
+  --color-accent-strong: #ff79c6;
+  --color-accent-soft: #8be9fd;
+  --color-on-accent: #282a36;
+  --shadow-ambient: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-active: 0 10px 24px rgba(189, 147, 249, 0.35);
+  color: var(--color-text);
+  background-color: var(--color-bg);
 }
 
 * {

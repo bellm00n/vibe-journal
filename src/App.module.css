@@ -22,7 +22,7 @@
 
 .subtitle {
   margin: 0;
-  color: #475569;
+  color: var(--color-text-muted);
   max-width: 520px;
 }
 
@@ -37,8 +37,8 @@
   align-items: center;
   gap: 6px;
   font-size: 0.85rem;
-  color: #0f172a;
-  background: #e2e8f0;
+  color: var(--color-text);
+  background: var(--color-surface);
   padding: 6px 12px;
   border-radius: 999px;
 }
@@ -51,7 +51,7 @@
 
 .footer {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 720px) {

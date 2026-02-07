@@ -126,6 +126,20 @@ The app is divided into 4 self-sufficient features. Each feature can be develope
 
 ---
 
+## Feature 5: Dracula Theme
+
+**Goal:** Apply the Dracula color palette across the UI.
+
+### Scope
+- Replace hardcoded UI colors with Dracula palette variables
+- Set global color-scheme to dark
+- Update active/focus states to Dracula accents
+
+### Testable Outcomes
+- [x] App uses Dracula palette for backgrounds, text, and accents
+
+---
+
 ## Recommended Implementation Order
 
 1. **Feature 1** → Foundation required for everything else

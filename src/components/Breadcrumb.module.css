@@ -12,14 +12,14 @@
 }
 
 .separator {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
 .crumb {
   border: none;
-  background: #e2e8f0;
-  color: #0f172a;
+  background: var(--color-surface);
+  color: var(--color-text);
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 0.85rem;
@@ -31,10 +31,11 @@
 }
 
 .crumb[data-active="true"] {
-  background: #38bdf8;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .crumb:focus-visible {
-  outline: 2px solid #38bdf8;
+  outline: 2px solid var(--color-accent-soft);
   outline-offset: 2px;
 }
